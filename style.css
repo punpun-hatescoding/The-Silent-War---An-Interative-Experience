@@ -710,3 +710,49 @@ button:active {
   background: #1e771e;
   transition: width 7s linear; /* Takes 10 seconds to fill */
 }
+
+/* --- 8. PHONES --- */
+#touch-keys {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  z-index: 1100;
+}
+#touch-keys button { font-size: 15px; padding: 15px 18px; min-height: 48px; }
+
+@media (max-width: 760px) {
+  html, body { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+  .title { left: 6vw; right: 6vw; bottom: 170px; text-align: center; font-size: 22px; }
+  .title h1 { font-size: 40px; line-height: 1; }
+  .title h3 { margin-bottom: 14px; }
+  .button-container { top: auto; bottom: 74px; transform: translateX(-50%); gap: 16px; }
+  .button-container button { font-size: 18px; padding: 16px 28px; }
+
+  #instruction-box { width: 92%; padding: 14px 16px; font-size: 15px; bottom: 90px; }
+
+  /* the six deer were 400px wide each: on a tall screen they stand in three rows of two */
+  #deer1, #deer2, #deer3, #deer4, #deer5, #deer6 { width: 45vw; height: 23%; transform: none; background-position: bottom center; }
+  #deer1, #deer3, #deer5 { left: 6%; right: auto; }
+  #deer2, #deer4, #deer6 { left: auto; right: 6%; }
+  #deer1 { bottom: 53%; }
+  #deer4 { bottom: 51%; }
+  #deer3 { bottom: 30%; }
+  #deer6 { bottom: 28%; }
+  #deer5 { bottom: 7%; }
+  #deer2 { bottom: 5%; }
+  #aim-cursor { width: 110px; height: 110px; }
+
+  #intel-panel { top: 12px; right: 12px; left: 12px; width: auto; max-height: 21vh; padding: 10px 12px; box-sizing: border-box; }
+  .intel-header h3 { font-size: 14px; }
+  .dogtag-entry { font-size: 12px; padding: 5px 8px; margin-bottom: 5px; }
+
+  .win-content { width: 90%; padding: 16px; box-sizing: border-box; }
+  .win-content h1 { font-size: 26px; letter-spacing: 2px; }
+  .stats-box p { font-size: 15px; letter-spacing: 1px; }
+}

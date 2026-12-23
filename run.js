@@ -27,10 +27,14 @@ function setup() {
   video = createVideo(['images/running.mov'], onVideoLoad);
   video.size(640, 480); 
   video.hide();
+  // iPhones only play a video by itself when it is muted and inline
+  video.elt.muted = true;
+  video.elt.setAttribute('playsinline', '');
   prevFrame = createImage(640, 480);
   
   textFont('Courier New');
   updateNarration(currentEffect);
+  touchKeys([['E', 'Next effect'], ['N', 'Skip training']]);
 }
 
 function onVideoLoad() {
@@ -89,8 +93,8 @@ function triggerDeployment() {
   background(0);
   fill(255, 0, 0);
   textAlign(CENTER, CENTER);
-  textSize(32);
-  text("COMPLETED TRAINING. PREPARING FOR BATTLE...", width/2, height/2);
+  textSize(min(32, width / 14));
+  text("COMPLETED TRAINING.\nPREPARING FOR BATTLE...", width/2, height/2);
 
   setTimeout(() => {
     window.location.href = 'shootthem.html'; // Redirect to cutscene
@@ -243,12 +247,25 @@ function drawUI() {
   blendMode(BLEND);
 }
 
-function keyPressed() {
-  if (key >= '1' && key <= '5') changeEffect(int(key));
-  if (key === 'n' || key === 'N') window.location.href = 'shootthem.html';
+function doKey(k) {
+  if (k >= '1' && k <= '5') changeEffect(int(k));
+  if (k === 'E') {
+    changeEffect(currentEffect % totalEffects + 1);
+    lastSwitchTime = millis();
+  }
+  if (k === 'n' || k === 'N') window.location.href = 'shootthem.html';
 }
 
+function keyPressed() {
+  if (key !== 'E') doKey(key);
+}
+
+let lastPress = -1000;
+
 function mousePressed() {
+  // A tap arrives twice on phones, once as a touch and once as a click
+  if (millis() - lastPress < 400) return;
+  lastPress = millis();
   if (currentEffect === 1) invertColors = !invertColors; 
   if (currentEffect === 2) asciiColor = (asciiColor + 1) % 3; 
   if (currentEffect === 3) useSquares = !useSquares; 

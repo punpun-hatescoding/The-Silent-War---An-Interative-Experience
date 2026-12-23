@@ -22,8 +22,9 @@ function preload() {
 function setup() {
   createCanvas(windowWidth, windowHeight);
   
-  playerName = prompt("ENTER FULL NAME FOR ENLISTMENT:", "JOHN DOE");
-  playerDOB = prompt("ENTER DATE OF BIRTH (DD/MM/YYYY):", "01/01/1940");
+  // prompt() is blocked when the page sits inside another site, so keep a fallback
+  playerName = prompt("ENTER FULL NAME FOR ENLISTMENT:", "JOHN DOE") || "JOHN DOE";
+  playerDOB = prompt("ENTER DATE OF BIRTH (DD/MM/YYYY):", "01/01/1940") || "01/01/1940";
   playerID = "SVN-985-" + floor(random(1000, 9999));
 
   localStorage.setItem('playerName', playerName || "UNKNOWN");
@@ -44,6 +45,7 @@ function setup() {
 }
 
 function videoLoaded() {
+  fitCamera(video);
   isVideoReady = true;
 }
 
@@ -109,7 +111,7 @@ function drawScanner(x, y, w, h) {
   textAlign(CENTER, TOP);
   textSize(20);
   noStroke();
-  text("ALIGN FACE | CLICK TO CAPTURE", width/2, cy + boxSize/2 + 20);
+  text(isTouch ? "ALIGN FACE | TAP TO CAPTURE" : "ALIGN FACE | CLICK TO CAPTURE", width/2, cy + boxSize/2 + 20);
 }
 
 // --- MODIFIED UI FOR CUSTOM PNG ---
@@ -146,7 +148,7 @@ function drawUI_Captured() {
     processedSnapshot.updatePixels();
   }
   // 1. SET SCALE FACTOR (Change this to grow/shrink everything)
-  let cardScale = 1.5; // 1.0 is original, 1.5 is 50% larger
+  let cardScale = min(1.5, (width * 0.94) / 600); // 1.0 is original, 1.5 is 50% larger, never wider than the screen
   let cardW = 600 * cardScale; 
   let cardH = (idCardBase.height / idCardBase.width) * cardW;
   
@@ -196,12 +198,20 @@ function drawUI_Captured() {
   text(playerDOB, textXBase, height/2 - (120 * cardScale));
   text(playerID, idXBase, height/2 - (30 * cardScale));
 
+  // On a phone the buttons from touch.js replace this line
+  if (isTouch) {
+    imageMode(CORNER);
+    touchKeys([['S', 'Save'], ['R', 'Retry'], ['N', 'Proceed']]);
+    return;
+  }
+
 // 1. DRAW THE RECTANGLE FIRST (The Background)
   rectMode(CENTER);
   stroke(0, 191, 1);
   strokeWeight(3);
   fill(0, 200); // Semi-transparent black background for the box
   rect(width/2, height - 100, 700, 50, 10);
+  rectMode(CORNER);
 
   // 2. DRAW THE TEXT SECOND (The Foreground)
   imageMode(CORNER);
@@ -233,10 +243,18 @@ function mousePressed() {
   }
 }
 
+function doKey(k) {
+  k = k.toUpperCase();
+  if (k === 'S') saveCanvas('army_id', 'png');
+  if (k === 'R') {
+    isScanning = true;
+    hideTouchKeys();
+  }
+  if (k === 'N') window.location.href = 'run.html';
+}
+
 function keyPressed() {
-  if (key === 's' || key === 'S') saveCanvas('army_id', 'png');
-  if (key === 'r' || key === 'R') isScanning = true;
-  if (key === 'n' || key === 'N') window.location.href = 'run.html';
+  doKey(key);
 }
 
 function windowResized() {

@@ -28,6 +28,7 @@ function setup() {
   
   // Optional: Lower the volume so the rapid clicking isn't deafening
   typeSound.volume = 0.1; 
+  touchKeys([['N', 'Restart']]);
 }
 
 function draw() {
@@ -49,7 +50,7 @@ function draw() {
   textStyle(BOLD);
   
   // Constrain text to the center 60% of the screen
-  let textWidthLimit = width * 0.6;
+  let textWidthLimit = width * (width < 760 ? 0.84 : 0.6);
   text(currentDisplayText, width/2 - textWidthLimit/2, height/2 - 100, textWidthLimit, 200);
   
   // --- SUBTLE PROGRESS INDICATOR ---
@@ -58,11 +59,11 @@ function draw() {
   fill(209, 255, 214, 150);
   textSize(12);
   textAlign(CENTER, BOTTOM);
-  text("SYNC: " + sync + "%", width/2, height - 40);
+  text("SYNC: " + sync + "%", width/2, height - (isTouch ? 90 : 40));
   // --- RESTART PROMPT ---
   fill(209, 255, 214, 150); // Slightly brighter/transparent green
   textSize(14);
-  text("[ PRESS 'N' TO RESTART ]", width/2, height - 20);
+  if (!isTouch) text("[ PRESS 'N' TO RESTART ]", width/2, height - 20);
 }
 
 function drawStartPrompt() {
@@ -71,7 +72,7 @@ function drawStartPrompt() {
   textSize(16);
   // Blinking effect
   if (frameCount % 60 < 30) {
-    text("[ You have arrived home ]", width/2, height/2 + 100);
+    text(isTouch ? "[ Tap. You have arrived home ]" : "[ You have arrived home ]", width/2, height/2 + 100);
   }
 }
 
@@ -125,8 +126,12 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-function keyPressed() {
-  if (key === 'N' || key === 'n') {
+function doKey(k) {
+  if (k === 'N' || k === 'n') {
      window.location.href = 'index.html'; 
   }
+}
+
+function keyPressed() {
+  doKey(key);
 }

@@ -90,7 +90,7 @@ let isVideoReady = false;
 let density = " .:-=+*#%@abcdefg";
 let gameOver = false;
 let movingPixelCount = 0;
-let movementLimit = 2000; // Sensitivity (Lower = Harder)
+let movementLimit = isTouch ? 4500 : 2000; // Sensitivity (Lower = Harder). A phone in the hand always shakes a little
 let ambushGracePeriod = 0; 
 
 function setup() {
@@ -185,7 +185,7 @@ function drawP5UI() {
     push();
     fill(255, 0, 0);
     textAlign(CENTER);
-    textSize(30);
+    textSize(min(30, width / 21));
     text("STAY STILL! DON'T LET THEM SEE YOU.", width/2, 100);
     
     let barWidth = 300;
@@ -207,10 +207,10 @@ function drawGameOverScreen() {
     background(10, 0, 0);
     textAlign(CENTER, CENTER);
     fill(255, 0, 0);
-    textSize(50);
+    textSize(min(50, width / 13));
     text("MOVEMENT DETECTED", width/2, height/2);
-    textSize(20);
-    text("YOU WERE CAUGHT. CLICK TO RESTART.", width/2, height/2 + 60);
+    textSize(min(20, width / 21));
+    text(isTouch ? "YOU WERE CAUGHT. TAP TO RESTART." : "YOU WERE CAUGHT. CLICK TO RESTART.", width/2, height/2 + 60);
 }
 
 function mousePressed() {
@@ -228,7 +228,12 @@ function windowResized() {
 //        PART 3: SHOOTING LOGIC (DOM)
 // ==========================================
 
-window.addEventListener('mousemove', (e) => {
+window.addEventListener('mousemove', aim);
+// On a phone the crosshair follows the finger
+window.addEventListener('touchstart', (e) => aim(e.touches[0]), { passive: true });
+window.addEventListener('touchmove', (e) => aim(e.touches[0]), { passive: true });
+
+function aim(e) {
     aimCursor.style.left = e.clientX + 'px';
     aimCursor.style.top = e.clientY + 'px';
     tunnelVision.style.setProperty('--x', e.clientX + 'px');
@@ -257,7 +262,7 @@ window.addEventListener('mousemove', (e) => {
             translate(${bgPanX}px, ${bgPanY}px)
         `;
     }
-});
+}
 
 shootingScene.addEventListener('click', (e) => {
     // DISABLE SHOOTING IF AMBUSH IS ACTIVE

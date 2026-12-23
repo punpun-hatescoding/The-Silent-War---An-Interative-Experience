@@ -41,6 +41,7 @@ function setup() {
 
   frameRate(12);
   lastMsgChange = millis();
+  touchKeys([['N', 'Come home']]);
 
   // 2. Configure Audio Settings (Looping)
   sfxGlitch.loop = true;
@@ -52,6 +53,7 @@ function setup() {
 }
 
 function videoLoaded() {
+  fitCamera(video);
   console.log("Camera is ready");
   isVideoReady = true;
 }
@@ -123,7 +125,7 @@ function drawTopPriorityUI() {
   textAlign(CENTER, CENTER);
   textFont('adso'); // Ensure this font is loaded in CSS
   textStyle(BOLD);
-  textSize(22);
+  textSize(min(22, width / 22));
   
   text(currentDisplayText, boxX + 40, boxY + 10, boxW - 80, boxH - 20);
   pop();
@@ -222,9 +224,9 @@ function drawGlitchLogic(buffer) {
   // Audio status indicator
   let audioStatus = audioStarted ? "ONLINE" : "WAITING FOR INPUT";
   
-  buffer.text("CLICK TO SYNC AUDIO/VISUALS", 20, buffer.height - 90);
-  buffer.text("DISTORTION LEVEL: " + floor(chaos) + "%", 20, buffer.height - 30);
-  buffer.text("PRESS 'N' TO COME HOME", 20, buffer.height - 60);
+  buffer.text(isTouch ? "TAP TO SYNC AUDIO/VISUALS" : "CLICK TO SYNC AUDIO/VISUALS", 20, buffer.height - (isTouch ? 120 : 90));
+  buffer.text("DISTORTION LEVEL: " + floor(chaos) + "%", 20, buffer.height - (isTouch ? 90 : 30));
+  if (!isTouch) buffer.text("PRESS 'N' TO COME HOME", 20, buffer.height - 60);
 
   // DYNAMIC NARRATION BOX (OLD LOCATION)
   let boxW = min(buffer.width * 0.8, 800);
@@ -248,15 +250,19 @@ function drawGlitchLogic(buffer) {
   buffer.fill(209, 255, 214); 
   buffer.textAlign(CENTER, CENTER);
   buffer.textFont('input-mono-compressed'); 
-  buffer.textSize(25);
-  buffer.textLeading(30);
+  buffer.textSize(min(25, width / 22));
+  buffer.textLeading(min(30, width / 18));
   let currentText = messages[currentMsgIndex];
   buffer.text(currentText, boxX + 40, boxY + 10, boxW - 80, boxH - 20);
   buffer.pop();
 }
 
-function keyPressed() {
-  if (key === 'n' || key === 'N') {
+function doKey(k) {
+  if (k === 'n' || k === 'N') {
     window.location.href = 'home.html'; 
   }
+}
+
+function keyPressed() {
+  doKey(key);
 }
